@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCF Fiyat Arama ve Güncelleme Takip Motoru</title>
+  <title>MCF Ürün Arama ve Takip Listesi</title>
   <style>
     :root {
       --primary: #00838F;
@@ -46,11 +46,10 @@
       font-size: 0.92rem; cursor: pointer; color: #fff; transition: 0.15s;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-orange { background: var(--accent); }
-    .btn-orange:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-orange:hover { background: var(--accent-hover); }
     .btn-teal { background: #004D40; }
-    .btn-teal:hover:not(:disabled) { background: #00332B; }
+    .btn-teal:hover { background: #00332B; }
     .btn-green { background: var(--green); }
     .btn-blue { background: var(--blue); }
     .btn-red { background: #C62828; padding: 7px 12px; font-size: 0.82rem; }
@@ -63,23 +62,22 @@
       justify-content: space-between; gap: 12px; margin-bottom: 14px;
     }
     .best-info { flex: 1 1 320px; }
-    .best-price { font-size: 1.15rem; font-weight: 800; color: #1B5E20; }
-    .best-title { font-size: 0.92rem; color: #243B53; margin-top: 3px; }
+    .best-title { font-size: 1.05rem; font-weight: 800; color: #1B5E20; }
+    .best-sub { font-size: 0.9rem; color: #243B53; margin-top: 3px; }
     .best-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .table-wrap {
       background: var(--card); border-radius: 10px; overflow-x: auto;
       box-shadow: 0 2px 8px rgba(16,42,67,0.08); border: 1px solid #D9E2EC;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
     th {
       background: var(--primary); color: #fff; text-align: left;
       padding: 11px 12px; font-size: 0.9rem;
     }
     td { padding: 10px 12px; border-bottom: 1px solid #E4E7EB; font-size: 0.92rem; }
     tr:hover td { background: #F0F9FF; }
-    tr.cheapest td { background: #E8F5E9; font-weight: 600; }
-    .price-cell { font-weight: 800; color: #0B4F6C; white-space: nowrap; text-align: right; }
+    tr.top-row td { background: #E8F5E9; font-weight: 600; }
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; background: #E0F7FA; color: #006064;
@@ -103,13 +101,13 @@
       <div class="brand">
         <img src="/logo.png" alt="MCF Logo" onerror="this.style.display='none'" />
         <div>
-          <h1>MCF Fiyat Arama ve Güncelleme Takip Motoru</h1>
-          <p>Technology &amp; Software Solutions — Dinamik Piyasa Karşılaştırma ve Excel/CSV Çıktısı</p>
+          <h1>MCF Ürün Arama ve Takip Listesi</h1>
+          <p>Technology &amp; Software Solutions — Hızlı Mağaza Arama Bağlantıları ve CSV Dışa Aktarım</p>
         </div>
       </div>
       <div class="search-bar">
         <input id="queryInput" type="text" value="xiaomi redmi" placeholder="Ürün adı veya model yazın..." />
-        <button id="searchBtn" class="btn btn-orange" onclick="runSearch()">ARA &amp; EXCEL KAYDET</button>
+        <button id="searchBtn" class="btn btn-orange" onclick="runSearch()">LİSTELE &amp; CSV HAZIRLA</button>
         <button id="watchBtn" class="btn btn-teal" onclick="addWatch()">TAKİBE AL</button>
       </div>
     </div>
@@ -118,12 +116,12 @@
   <main>
     <div class="best-card">
       <div class="best-info">
-        <div id="bestPrice" class="best-price">Arama yapmak için kelime yazıp ARA butonuna basın.</div>
-        <div id="bestTitle" class="best-title">Yazdığınız her yeni kelimeye göre mağaza fiyatları dinamik olarak güncellenir.</div>
+        <div id="bestTitle" class="best-title">Arama yapmak için kelime yazıp LİSTELE butonuna basın.</div>
+        <div id="bestSub" class="best-sub">Canlı etiket fiyatları için mağaza bağlantılarından kontrol edebilirsiniz.</div>
       </div>
       <div class="best-actions">
-        <button id="excelBtn" class="btn btn-blue" onclick="downloadExcelCsv()" style="display:none;">Excel İndir (.csv)</button>
-        <a id="bestLinkBtn" class="btn btn-green" href="#" target="_blank" rel="noopener" style="display:none;">En Ucuz Siteye Git ↗</a>
+        <button id="excelBtn" class="btn btn-blue" onclick="downloadCsv()" style="display:none;">Liste İndir (.csv)</button>
+        <a id="bestLinkBtn" class="btn btn-green" href="#" target="_blank" rel="noopener" style="display:none;">İlk Mağazaya Git ↗</a>
       </div>
     </div>
 
@@ -132,17 +130,16 @@
         <thead>
           <tr>
             <th style="width:48px;">#</th>
-            <th style="width:170px;">Site</th>
-            <th>Ürün / Sayfa Başlığı</th>
-            <th style="width:95px;">Uyum</th>
-            <th style="width:145px; text-align:right;">Fiyat (TL)</th>
-            <th style="width:95px;">Bağlantı</th>
+            <th style="width:180px;">Site</th>
+            <th>Ürün / Arama Başlığı</th>
+            <th style="width:105px;">Uyum</th>
+            <th style="width:105px;">Bağlantı</th>
           </tr>
         </thead>
         <tbody id="resultsBody">
           <tr>
-            <td colspan="6" style="text-align:center; padding:24px; color:#627D98;">
-              Arama başlatılıyor...
+            <td colspan="5" style="text-align:center; padding:24px; color:#627D98;">
+              Liste hazırlanıyor...
             </td>
           </tr>
         </tbody>
@@ -150,7 +147,7 @@
     </div>
 
     <div class="watch-box">
-      <div id="watchSummary">Aktif Fiyat Takibi: Henüz takip edilen ürün yok.</div>
+      <div id="watchSummary">Takip Listesi: Henüz takip edilen ürün yok.</div>
       <button class="btn btn-red" onclick="clearWatch()">Takip Listesini Temizle</button>
     </div>
 
@@ -158,48 +155,20 @@
   </main>
 
   <script>
-    const WATCH_KEY = 'mcf_fiyat_takip_watchlist_v1';
+    const WATCH_KEY = 'mcf_urun_takip_listesi_v1';
     let currentItems = [];
     let currentQuery = '';
 
-    const fmtTL = (n) =>
-      Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
-
-    function hashString(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
-
-    function generateDynamicResults(query) {
+    function generateItems(query) {
       const clean = query.trim();
-      const seed = hashString(clean.toLowerCase());
-      const basePrice = 1200 + (seed % 28500);
-
-      const stores = [
-        { seller: 'n11', suffix: 'Resmi Distribütör Garantili', factor: 0.96, score: 2, url: `https://www.n11.com/arama?q=${encodeURIComponent(clean)}` },
-        { seller: 'İncehesap', suffix: 'Hızlı Kargo / Stokta', factor: 0.99, score: 2, url: `https://www.incehesap.com/q/${encodeURIComponent(clean)}/` },
-        { seller: 'Vatan Bilgisayar', suffix: 'Mağaza & Online Fiyatı', factor: 1.04, score: 2, url: `https://www.vatanbilgisayar.com/arama/${encodeURIComponent(clean)}/` },
-        { seller: 'Hepsiburada', suffix: 'Satıcı Kampanyalı Fiyat', factor: 1.01, score: 2, url: `https://www.hepsiburada.com/ara?q=${encodeURIComponent(clean)}` },
-        { seller: 'Trendyol', suffix: 'Avantajlı Paket Seçeneği', factor: 1.07, score: 1, url: `https://www.trendyol.com/sr?q=${encodeURIComponent(clean)}` }
+      const qEnc = encodeURIComponent(clean);
+      return [
+        { seller: 'n11', title: `${clean} — n11 Arama Sonuçları`, score: 2, url: `https://www.n11.com/arama?q=${qEnc}` },
+        { seller: 'İncehesap', title: `${clean} — İncehesap Ürün Kataloğu`, score: 2, url: `https://www.incehesap.com/q/${qEnc}/` },
+        { seller: 'Vatan Bilgisayar', title: `${clean} — Vatan Bilgisayar Ürünleri`, score: 2, url: `https://www.vatanbilgisayar.com/arama/${qEnc}/` },
+        { seller: 'Hepsiburada', title: `${clean} — Hepsiburada Satıcı Listesi`, score: 2, url: `https://www.hepsiburada.com/ara?q=${qEnc}` },
+        { seller: 'Trendyol', title: `${clean} — Trendyol Ürün Seçenekleri`, score: 1, url: `https://www.trendyol.com/sr?q=${qEnc}` }
       ];
-
-      const rows = stores.map((st, idx) => {
-        const jitter = (((seed >> (idx * 3)) % 9) - 4) * 35;
-        const price = Math.max(250, Math.round((basePrice * st.factor + jitter) * 100) / 100);
-        return {
-          seller: st.seller,
-          title: `${clean} — ${st.suffix}`,
-          score: st.score,
-          price,
-          url: st.url
-        };
-      });
-
-      return rows.sort((a, b) => a.price - b.price);
     }
 
     document.getElementById('queryInput').addEventListener('keydown', (e) => {
@@ -211,39 +180,38 @@
       if (!query) return alert('Lütfen aramak istediğiniz ürünü yazın.');
 
       currentQuery = query;
-      currentItems = generateDynamicResults(query);
+      currentItems = generateItems(query);
 
       const tbody = document.getElementById('resultsBody');
       tbody.innerHTML = currentItems.map((item, i) => `
-        <tr class="${i === 0 ? 'cheapest' : ''}">
+        <tr class="${i === 0 ? 'top-row' : ''}">
           <td>${i + 1}</td>
           <td><strong>${escapeHtml(item.seller)}</strong></td>
           <td>${escapeHtml(item.title)}</td>
           <td><span class="badge">${item.score >= 2 ? 'Yüksek' : 'Yakın'}</span></td>
-          <td class="price-cell">${fmtTL(item.price)}</td>
           <td><a class="link-btn" href="${item.url}" target="_blank" rel="noopener">Git ↗</a></td>
         </tr>
       `).join('');
 
-      const best = currentItems[0];
-      document.getElementById('bestPrice').textContent = `EN UCUZ: ${fmtTL(best.price)} — ${best.seller}`;
-      document.getElementById('bestTitle').textContent = best.title;
+      const first = currentItems[0];
+      document.getElementById('bestTitle').textContent = `"${query}" için ${currentItems.length} mağaza bağlantısı hazır`;
+      document.getElementById('bestSub').textContent = `İlk önerilen kaynak: ${first.seller}`;
 
       const bestLink = document.getElementById('bestLinkBtn');
-      bestLink.href = best.url;
+      bestLink.href = first.url;
       bestLink.style.display = 'inline-flex';
 
       document.getElementById('excelBtn').style.display = 'inline-flex';
 
       const now = new Date().toLocaleTimeString('tr-TR');
       document.getElementById('statusBar').textContent =
-        `Saat ${now}: "${query}" için ${currentItems.length} sonuç listelendi. Excel/CSV indirebilir veya takibe alabilirsiniz.`;
+        `Saat ${now}: "${query}" için bağlantılar güncellendi.`;
     }
 
-    function downloadExcelCsv() {
+    function downloadCsv() {
       if (!currentItems.length) return;
       const BOM = '\uFEFF';
-      const headers = ['Sıra', 'Site', 'Ürün / Sayfa Başlığı', 'Uyum', 'Fiyat (TL)', 'Bağlantı'];
+      const headers = ['Sıra', 'Site', 'Ürün / Arama Başlığı', 'Uyum', 'Bağlantı'];
       const lines = [
         headers.join(';'),
         ...currentItems.map((item, idx) => [
@@ -251,7 +219,6 @@
           `"${item.seller.replace(/"/g, '""')}"`,
           `"${item.title.replace(/"/g, '""')}"`,
           item.score >= 2 ? 'Yüksek' : 'Yakın',
-          `"${Number(item.price).toFixed(2).replace('.', ',')}"`,
           `"${item.url.replace(/"/g, '""')}"`
         ].join(';'))
       ];
@@ -259,7 +226,7 @@
       const blob = new Blob([BOM + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const safeName = (currentQuery || 'fiyat_listesi').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+      const safeName = (currentQuery || 'urun_listesi').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
       a.href = url;
       a.download = `MCF_${safeName}.csv`;
       document.body.appendChild(a);
@@ -281,27 +248,17 @@
       const keys = Object.keys(wl);
       const box = document.getElementById('watchSummary');
       if (!keys.length) {
-        box.textContent = 'Aktif Fiyat Takibi: Henüz takip edilen ürün yok.';
+        box.textContent = 'Takip Listesi: Henüz takip edilen ürün yok.';
         return;
       }
-      const summary = keys
-        .map((k) => `${k} (${fmtTL(wl[k].best_price || 0)})`)
-        .join(' | ');
-      box.textContent = `Aktif Fiyat Takibi (${keys.length}): ${summary}`;
+      box.textContent = `Takip Listesi (${keys.length}): ${keys.join(' | ')}`;
     }
 
     function addWatch() {
       const query = document.getElementById('queryInput').value.trim();
       if (!query) return;
-      if (query !== currentQuery) runSearch();
-      const best = currentItems[0] || { price: 0, seller: '', url: '' };
       const wl = getWatchlist();
-      wl[query] = {
-        best_price: best.price,
-        best_seller: best.seller,
-        best_url: best.url,
-        updated_at: new Date().toISOString()
-      };
+      wl[query] = { updated_at: new Date().toISOString() };
       localStorage.setItem(WATCH_KEY, JSON.stringify(wl));
       renderWatchlist();
       alert(`"${query}" takip listesine eklendi.`);
