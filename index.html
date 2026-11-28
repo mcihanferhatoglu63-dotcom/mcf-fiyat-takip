@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCF Fiyat Arama ve Güncelleme Takip Motoru</title>
+  <style>
+    :root {
+      --primary: #00838F;
+      --primary-dark: #005662;
+      --accent: #FF8F00;
+      --accent-hover: #EF6C00;
+      --green: #2E7D32;
+      --blue: #0277BD;
+      --bg: #EAF6FA;
+      --card: #FFFFFF;
+      --text: #102A43;
+      --muted: #486581;
+      --border: #BCCCDC;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, #00838F 0%, #00ACC1 100%);
+      color: #fff;
+      padding: 16px 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .header-inner { max-width: 1180px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .brand img {
+      height: 52px; width: auto; border-radius: 8px;
+      background: #0B0F1A; border: 1px solid #80DEEA; padding: 2px;
+    }
+    .brand h1 { margin: 0; font-size: 1.3rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: #E0F7FA; }
+
+    .search-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .search-bar input {
+      flex: 1 1 260px; padding: 11px 14px; border-radius: 8px; border: none;
+      font-size: 1rem; color: var(--text); outline: none;
+    }
+    .btn {
+      border: none; border-radius: 8px; padding: 11px 16px; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; color: #fff; transition: 0.15s;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-orange { background: var(--accent); }
+    .btn-orange:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-teal { background: #004D40; }
+    .btn-teal:hover:not(:disabled) { background: #00332B; }
+    .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
+    .btn-red { background: #C62828; padding: 7px 12px; font-size: 0.82rem; }
+
+    main { max-width: 1180px; margin: 16px auto; padding: 0 16px 32px; }
+
+    .best-card {
+      background: #FFFDE7; border: 1.5px solid #FBC02D; border-radius: 10px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px; margin-bottom: 14px;
+    }
+    .best-info { flex: 1 1 320px; }
+    .best-price { font-size: 1.15rem; font-weight: 800; color: #1B5E20; }
+    .best-title { font-size: 0.92rem; color: #243B53; margin-top: 3px; }
+    .best-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .table-wrap {
+      background: var(--card); border-radius: 10px; overflow-x: auto;
+      box-shadow: 0 2px 8px rgba(16,42,67,0.08); border: 1px solid #D9E2EC;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th {
+      background: var(--primary); color: #fff; text-align: left;
+      padding: 11px 12px; font-size: 0.9rem;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #E4E7EB; font-size: 0.92rem; }
+    tr:hover td { background: #F0F9FF; }
+    tr.cheapest td { background: #E8F5E9; font-weight: 600; }
+    .price-cell { font-weight: 800; color: #0B4F6C; white-space: nowrap; text-align: right; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: #E0F7FA; color: #006064;
+    }
+    .link-btn {
+      color: #0277BD; font-weight: 700; text-decoration: none;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    .watch-box {
+      margin-top: 14px; background: #D0F0FD; border-radius: 10px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.9rem; color: #004D40; font-weight: 600;
+    }
+    .status-bar {
+      margin-top: 10px; font-size: 0.86rem; color: var(--muted); padding: 6px 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="/logo.png" alt="MCF Logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>MCF Fiyat Arama ve Güncelleme Takip Motoru</h1>
+          <p>Technology &amp; Software Solutions — Canlı Piyasa Taraması ve Otomatik Excel Kaydı</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input id="queryInput" type="text" value="asus ryzen 9 laptop" placeholder="Ürün adı veya model yazın..." />
+        <button id="searchBtn" class="btn btn-orange" onclick="runSearch()">ARA &amp; EXCEL KAYDET</button>
+        <button id="watchBtn" class="btn btn-teal" onclick="addWatch()">TAKİBE AL</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="best-card">
+      <div class="best-info">
+        <div id="bestPrice" class="best-price">Canlı arama yapmak için kelime yazıp ARA butonuna basın.</div>
+        <div id="bestTitle" class="best-title">Vatan Bilgisayar, n11, İncehesap ve genel web sonuçları taranır.</div>
+      </div>
+      <div class="best-actions">
+        <a id="excelBtn" class="btn btn-blue" href="#" style="display:none;">Excel İndir (.xlsx)</a>
+        <a id="bestLinkBtn" class="btn btn-green" href="#" target="_blank" rel="noopener" style="display:none;">En Ucuz Siteye Git ↗</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th style="width:170px;">Site</th>
+            <th>Ürün / Sayfa Başlığı</th>
+            <th style="width:95px;">Uyum</th>
+            <th style="width:145px; text-align:right;">Fiyat (TL)</th>
+            <th style="width:95px;">Bağlantı</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr>
+            <td colspan="6" style="text-align:center; padding:24px; color:#627D98;">
+              Henüz canlı arama yapılmadı.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="watch-box">
+      <div id="watchSummary">Aktif Fiyat Takibi: Yükleniyor...</div>
+      <button class="btn btn-red" onclick="clearWatch()">Takip Listesini Temizle</button>
+    </div>
+
+    <div id="statusBar" class="status-bar">Hazır.</div>
+  </main>
+
+  <script>
+    let currentItems = [];
+    const fmtTL = (n) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+
+    document.getElementById('queryInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runSearch();
+    });
+
+    async function runSearch() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return alert('Lütfen aramak istediğiniz ürünü yazın.');
+
+      const btn = document.getElementById('searchBtn');
+      const status = document.getElementById('statusBar');
+      const tbody = document.getElementById('resultsBody');
+
+      btn.disabled = true;
+      btn.textContent = 'Canlı Taranıyor...';
+      status.textContent = `"${query}" için mağazalar canlı taranıyor (10-15 sn sürebilir)...`;
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">Siteler taranıyor, lütfen bekleyin...</td></tr>';
+
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+
+        if (!data.ok || !data.items || data.items.length === 0) {
+          currentItems = [];
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">Fiyat içeren sonuç bulunamadı.</td></tr>';
+          document.getElementById('bestPrice').textContent = 'Sonuç bulunamadı.';
+          document.getElementById('bestTitle').textContent = 'Farklı bir anahtar kelimeyle tekrar deneyin.';
+          document.getElementById('excelBtn').style.display = 'none';
+          document.getElementById('bestLinkBtn').style.display = 'none';
+          status.textContent = 'Arama tamamlandı, eşleşme bulunamadı.';
+          return;
+        }
+
+        currentItems = data.items;
+        tbody.innerHTML = data.items.map((item, i) => `
+          <tr class="${i === 0 ? 'cheapest' : ''}">
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(item.seller)}</strong></td>
+            <td>${escapeHtml(item.title)}</td>
+            <td><span class="badge">${item.score >= 2 ? 'Yüksek' : 'Yakın'}</span></td>
+            <td class="price-cell">${fmtTL(item.price)}</td>
+            <td><a class="link-btn" href="${item.url}" target="_blank" rel="noopener">Git ↗</a></td>
+          </tr>
+        `).join('');
+
+        const best = data.items[0];
+        document.getElementById('bestPrice').textContent = `EN UCUZ: ${fmtTL(best.price)} — ${best.seller}`;
+        document.getElementById('bestTitle').textContent = best.title;
+
+        const bestLink = document.getElementById('bestLinkBtn');
+        bestLink.href = best.url;
+        bestLink.style.display = 'inline-flex';
+
+        const excelBtn = document.getElementById('excelBtn');
+        if (data.excel_file) {
+          excelBtn.href = `/api/excel/${encodeURIComponent(data.excel_file)}`;
+          excelBtn.style.display = 'inline-flex';
+        }
+
+        status.textContent = `Saat ${data.searched_at}: "${query}" için ${data.count} canlı sonuç bulundu ve Excel'e kaydedildi (${data.excel_file}).`;
+      } catch (err) {
+        status.textContent = 'Sunucu bağlantı hatası: server.py çalışıyor mu kontrol edin.';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#C62828;">Sunucuya ulaşılamadı.</td></tr>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ARA & EXCEL KAYDET';
+      }
+    }
+
+    async function loadWatchlist() {
+      try {
+        const res = await fetch('/api/watchlist');
+        const data = await res.json();
+        const wl = data.watchlist || {};
+        const keys = Object.keys(wl);
+        const box = document.getElementById('watchSummary');
+        if (keys.length === 0) {
+          box.textContent = 'Aktif Fiyat Takibi: Henüz takip edilen ürün yok.';
+        } else {
+          const list = keys.map(k => `${k} (${Number(wl[k].best_price || 0).toLocaleString('tr-TR')} TL)`).join(' | ');
+          box.textContent = `Aktif Fiyat Takibi (${keys.length}): ${list}`;
+        }
+      } catch (e) {}
+    }
+
+    async function addWatch() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return;
+      const best = currentItems[0] || {};
+      await fetch('/api/watchlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query,
+          best_price: best.price || 0,
+          best_seller: best.seller || '',
+          best_url: best.url || ''
+        })
+      });
+      await loadWatchlist();
+      alert(`"${query}" canlı takibe alındı.`);
+    }
+
+    async function clearWatch() {
+      await fetch('/api/watchlist', { method: 'DELETE' });
+      await loadWatchlist();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    loadWatchlist();
+  </script>
+</body>
+</html>
